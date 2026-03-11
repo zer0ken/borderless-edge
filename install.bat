@@ -1,0 +1,38 @@
+@echo off
+setlocal enabledelayedexpansion
+
+REM Check for admin privileges
+net session >nul 2>&1
+if %errorLevel% neq 0 (
+    echo Error: This script requires administrator privileges.
+    echo Please right-click and select "Run as administrator"
+    pause
+    exit /b 1
+)
+
+REM Get current directory
+set "SCRIPT_DIR=%~dp0"
+set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
+
+REM Get current system PATH
+for /f "tokens=2*" %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path') do set "CURRENT_PATH=%%b"
+
+REM Check if already in PATH
+echo %CURRENT_PATH% | find /i "%SCRIPT_DIR%" >nul
+if %errorLevel% equ 0 (
+    echo Directory already in PATH: %SCRIPT_DIR%
+    pause
+    exit /b 0
+)
+
+REM Add to PATH
+set "NEW_PATH=%CURRENT_PATH%;%SCRIPT_DIR%"
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path /t REG_EXPAND_SZ /d "%NEW_PATH%" /f >nul
+
+REM Broadcast environment change
+setx /M PATH "%NEW_PATH%" >nul 2>&1
+
+echo Successfully added to PATH: %SCRIPT_DIR%
+echo.
+echo Please restart your command prompt for changes to take effect.
+pause
