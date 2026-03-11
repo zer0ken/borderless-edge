@@ -31,9 +31,14 @@ if %errorLevel% neq 0 (
 )
 
 REM Remove from PATH (handle leading, trailing, and middle occurrences)
+REM NOTE: Batch string substitution is case-sensitive, while the find command above is case-insensitive.
+REM If the PATH contains mixed-case directory names, the find check may succeed but removal may fail.
 set "NEW_PATH=!CURRENT_PATH:%SCRIPT_DIR%;=!"
 set "NEW_PATH=!NEW_PATH:;%SCRIPT_DIR%=!"
 set "NEW_PATH=!NEW_PATH:%SCRIPT_DIR%=!"
+REM Remove any orphaned leading/trailing semicolons
+if "!NEW_PATH:~0,1!"==";" set "NEW_PATH=!NEW_PATH:~1!"
+if "!NEW_PATH:~-1!"==";" set "NEW_PATH=!NEW_PATH:~0,-1!"
 
 REM Write back to registry
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path /t REG_EXPAND_SZ /d "%NEW_PATH%" /f >nul
