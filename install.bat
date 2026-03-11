@@ -15,7 +15,12 @@ set "SCRIPT_DIR=%~dp0"
 set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
 
 REM Get current system PATH
-for /f "tokens=2*" %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path') do set "CURRENT_PATH=%%b"
+for /f "tokens=2*" %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path 2^>nul') do set "CURRENT_PATH=%%b"
+if not defined CURRENT_PATH (
+    echo Error: Unable to read system PATH from registry.
+    pause
+    exit /b 1
+)
 
 REM Check if already in PATH
 echo %CURRENT_PATH% | find /i "%SCRIPT_DIR%" >nul
@@ -28,9 +33,11 @@ if %errorLevel% equ 0 (
 REM Add to PATH
 set "NEW_PATH=%CURRENT_PATH%;%SCRIPT_DIR%"
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path /t REG_EXPAND_SZ /d "%NEW_PATH%" /f >nul
-
-REM Broadcast environment change
-setx /M PATH "%NEW_PATH%" >nul 2>&1
+if %errorLevel% neq 0 (
+    echo Error: Failed to update system PATH in registry.
+    pause
+    exit /b 1
+)
 
 echo Successfully added to PATH: %SCRIPT_DIR%
 echo.
