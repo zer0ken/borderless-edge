@@ -19,7 +19,7 @@ Windows에서 Edge 브라우저를 테두리 없는 창으로 여는 간단한 C
 
 1. 저장소를 클론하거나 다운로드합니다:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/borderless-edge.git
+   git clone https://github.com/zer0ken/borderless-edge.git
    cd borderless-edge
    ```
 
@@ -81,7 +81,7 @@ A simple CLI tool to launch Microsoft Edge in borderless window mode on Windows.
 
 1. Clone or download the repository:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/borderless-edge.git
+   git clone https://github.com/zer0ken/borderless-edge.git
    cd borderless-edge
    ```
 
